@@ -71,7 +71,7 @@ this.bars.forEach(bar => {
   const r = bar.rowIndex;
   const c = bar.columnIndex;
   if (r !== undefined && c !== undefined && extremas[r]?.[c]?.isLocalMax) {
-    bar.styles = { name: "xfl", styles: "fill: #0070c0;" };  // blue highlight
+    bar.color = "#0070c0";  // blue highlight – bar.color, see styling notes below
   }
 });
 ```
@@ -93,10 +93,19 @@ type ChartrixProperties = {
   scenarios: ScenarioSelection[];
   deviationCalculations: DeviationConfig[];
   valueFormats: ActivatableNumberFormatSelection[];
-  fontSize: string;
+  fontSize: string;              // parse with parseFloat(String(...))
   fontColor: string;
   // ... all other visual.json properties
 };
+```
+
+Array properties may arrive as JSON strings depending on context — parse defensively:
+```javascript
+const asArray = v => {
+  if (typeof v === "string") { try { v = JSON.parse(v); } catch (e) { return []; } }
+  return Array.isArray(v) ? v : [];
+};
+const devCalcs = asArray(this.getProperties().deviationCalculations);
 ```
 
 **Example — read orientation:**
@@ -109,7 +118,15 @@ const isHorizontal = this.getProperties().orientation === "HORIZONTAL";
 ## XflVariable (`this.getXflVariable(name)`)
 
 Variables defined in `xflVariables` are accessible by key.
-Useful for making scripts configurable without code changes.
+Useful for making scripts configurable without code changes. A missing key yields `undefined`;
+a pattern for per-series overrides with global fallback:
+```javascript
+const readNum = (key, fallback) => {
+  const v = parseFloat(String(this.getXflVariable(key) ?? "").replace("%", "").replace(",", "."));
+  return Number.isFinite(v) ? v : fallback;
+};
+const perSer = (base, ser, fallback) => readNum(`${base}${ser}`, readNum(base, fallback)); // labelDy1 → labelDy → default
+```
 
 ```javascript
 // In xflVariables: { key: "threshold", value: "5000" }
@@ -175,6 +192,11 @@ Returns a `Wedge` with a `headSize` property.
 ---
 
 ## Styling with `addStyles()` / `styles`
+
+> **Field-tested:** for the fill color of `DATA_BAR` use `bar.color = "#hex"` — a `fill` via
+> `styles`/`addStyles` (even with `!important`) had no visible effect. `addStyles()` DOES work for
+> geometry on bars and labels, e.g. `width: 12px; transform: translateX(-5px);` or
+> `transform: translate(dx, dy);` on a `VALUE_LABEL_BAR`.
 
 Chartrix uses CSS-in-JS (Emotion) internally, but **the `css` tag function is not
 reliably available globally in the XFL sandbox** — empirically confirmed to throw

@@ -34,7 +34,9 @@ For XFL-side runtime addressing → `references/semantic-types.md`
 ### Data elements
 
 **Bars (`DATA_BAR`)** — main element of all bar/column charts.
-- Color: via `scenarios[].color` or XFL `bar.styles = { name: "xfl", styles: "fill: ..." }`
+- Color: via `scenarios[].color` or XFL `bar.color = "#hex"` (field-tested; `styles` with `fill` had no visible effect)
+- Geometry (width/position) via XFL `bar.addStyles({ name, styles: "width: …px; transform: translateX(…px);" })`
+- `this.bars` contains bars of all subcharts — including deviation charts (`charts[].displayMode: "DEVIATION"`).
 - Type: via `charts[].type` (`BAR`, `COLUMN`, `WATERFALL`, `PIN`, ...)
 - Scenarios control the base coloring; XFL can override it per data point.
 

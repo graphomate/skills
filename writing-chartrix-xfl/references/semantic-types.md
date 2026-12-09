@@ -10,7 +10,7 @@ in your XFL scripts via `switch (item.semanticType)` or direct filtering.
 
 | SemanticType | Description | Key properties |
 |---|---|---|
-| `DATA_BAR` | Standard bar or column — the primary data element in BAR/COLUMN charts | `bar.styles`, `bar.color`, `rowIndex`, `columnIndex` |
+| `DATA_BAR` | Standard bar or column — the primary data element in BAR/COLUMN charts | `bar.color` (fill — use this), `addStyles` for width/transform, `key` (`…catIndex<c>:serIndex:<s>`), `rowIndex` (= category), `columnIndex` (= series) |
 | `WATERFALL_BAR` | Waterfall segment (requires `charts[].type: "WATERFALL"` on both chart entries) | `bar.styles`, `bar.color`, `rowIndex`, `columnIndex` |
 | `WATERFALL_CONNECTOR` | Connecting line between waterfall bars | `line.styles` |
 | `PIN_BAR` | The stem of a PIN chart element | `bar.styles`, `bar.color` |
@@ -24,7 +24,7 @@ in your XFL scripts via `switch (item.semanticType)` or direct filtering.
 
 | SemanticType | Description | Key properties |
 |---|---|---|
-| `VALUE_LABEL_BAR` | Value label attached to a `DATA_BAR` | `text`, `label.styles` |
+| `VALUE_LABEL_BAR` | Value label attached to a `DATA_BAR` | `text`, `label.styles`, `address` (matches its bar's `address`), `addStyles` with `transform: translate(…)` to move it |
 | `VALUE_LABEL_WATERFALL` | Value label on a waterfall bar | `text`, `label.styles` |
 | `VALUE_LABEL_PIN` | Value label on a PIN element | `text`, `label.styles` |
 | `CATEGORY_LABEL` | Category axis label (X axis for columns, Y axis for bars) | `text` — overwrite to rename or replace with emoji |
